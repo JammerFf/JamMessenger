@@ -5,6 +5,6 @@
   "Description": "An unofficial fork of XIV Instant Messenger by NightmareXIV, with optional quiet notifications for shared Room mates trigger tells.",
   "ApplicableVersion": "any",
   "Punchline": "A little messenger with quiet Room mates tells.",
-  "RepoUrl": "",
+  "RepoUrl": "https://github.com/JammerFf/JamMessenger",
   "AcceptsFeedback": false
 }

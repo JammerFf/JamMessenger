@@ -10,6 +10,16 @@ An unofficial fork of [XIV Instant Messenger](https://github.com/NightmareXIV/XI
 - Enter the same shared words used in Room mates, without regex syntax. The exact word and its 1–5 brightness variants match. Normal tells are unaffected.
 
 
+## Install
+
+Add `https://raw.githubusercontent.com/JammerFf/JamPlugins/main/repo.json` in Dalamud under **Settings > Experimental > Custom Plugin Repositories**, then search for **Jam's Messenger** in `/xlplugins`. If you already use the JamPlugins feed, you don't need to add it again. Disable stock XIV Instant Messenger before enabling this fork to avoid duplicate popups.
+
+Jam's Messenger quiet settings do not mute vanilla game chat or sound. XIVKit has a separate quiet option for those; if it causes incorrect vanilla chat bubbles, leave that option off or disable the in-game chat bubbles. Animated emoji do not animate in this version.
+
+## Build from source
+
+Clone this repository with `git clone --recurse-submodules https://github.com/JammerFf/JamMessenger.git`. With .NET 10 and a Dalamud API 15 installation, set `DalamudLibPath` to the Dalamud libraries folder (include the trailing slash) and run `dotnet build Messenger/Messenger.csproj -c Release`. Run the matching checks with `dotnet run --project Tests/QuietTell.Tests.csproj -c Release`.
+
 ## Credit and license
 
 Based on XIV Instant Messenger by NightmareXIV. Original authorship is retained in the Git history. Distributed under the [GNU Affero General Public License v3](LICENSE.md).
