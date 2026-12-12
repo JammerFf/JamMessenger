@@ -1,4 +1,4 @@
-﻿using Dalamud.Interface.Style;
+using Dalamud.Interface.Style;
 using ECommons;
 using Messenger.Configuration;
 using System.IO;
@@ -13,6 +13,9 @@ public sealed unsafe class TabHistory
     internal volatile bool LoadingRequested = true;
     private List<Sender> fileChatList = [];
     private string Search = "";
+    private bool ConfirmXimHistoryImport;
+    private System.Threading.Tasks.Task<string> XimHistoryJob;
+    private string XimHistoryResult = "";
 
     internal void Reload()
     {
@@ -23,17 +26,19 @@ public sealed unsafe class TabHistory
 
     internal void Draw()
     {
+        DrawXimImport();
         if(LoadingRequested)
         {
             LoadingRequested = false;
+            var archives = XimHistoryImport.ArchiveFolders(P.CurrentPlayer);
             PluginLog.Debug("Loading chats from files");
             S.ThreadPool.Run(delegate
             {
                 try
                 {
                     var logFolder = Utils.GetLogStorageFolder();
-                    var files = Directory.GetFiles(logFolder);
-                    foreach(var file in files)
+                    var seen = new HashSet<Sender>();
+                    foreach(var file in XimHistoryImport.HistoryFiles(logFolder, archives))
                     {
                         FileInfo fileInfo = new(file);
                         if(file.EndsWith(".txt") && file.Contains("@") && fileInfo.Length > 0)
@@ -41,7 +46,8 @@ public sealed unsafe class TabHistory
                             var t = fileInfo.Name.Replace(".txt", "").Split("@");
                             if(Utils.TryParseWorldWithSubstitutions(t[1], out var worldId))
                             {
-                                fileChatList.Add(new() { Name = t[0], HomeWorld = worldId });
+                                var sender = new Sender(t[0], worldId);
+                                if(seen.Add(sender)) fileChatList.Add(sender);
                             }
                         }
                     }
@@ -83,6 +89,43 @@ public sealed unsafe class TabHistory
                 }
             });
         }
+    }
+
+    private void DrawXimImport()
+    {
+        if(XimHistoryJob is { IsCompleted: true })
+        {
+            XimHistoryResult = XimHistoryJob.IsCompletedSuccessfully ? XimHistoryJob.Result : "XIM history import failed.";
+            XimHistoryJob = null;
+            Reload();
+        }
+        if(XimHistoryJob != null)
+        {
+            ImGuiEx.TextWrapped("Importing saved XIM direct messages locally...");
+        }
+        else
+        {
+            if(ImGui.Button("Import chat history from XIM")) ConfirmXimHistoryImport = true;
+            if(ConfirmXimHistoryImport)
+            {
+                ImGuiEx.TextWrapped("Copy XIM's saved direct messages into Jam's Messenger? Neither existing history is overwritten. For split logs, this imports only the character you're playing.");
+                if(ImGui.Button("Copy XIM chat history"))
+                {
+                    XimHistoryResult = "";
+                    ConfirmXimHistoryImport = false;
+                    XimHistoryJob = XimHistoryImport.Start(P.CurrentPlayer);
+                }
+                ImGui.SameLine();
+                if(ImGui.Button("Cancel##XIMHistory")) ConfirmXimHistoryImport = false;
+            }
+        }
+        if(XimHistoryResult.Length != 0)
+        {
+            ImGuiEx.TextWrapped(XimHistoryResult);
+            if(XimHistoryResult.StartsWith("Imported ", StringComparison.Ordinal))
+                ImGuiEx.TextWrapped("Reload Jam's Messenger to refresh any conversations that were already loaded.");
+        }
+        ImGui.Separator();
     }
 
     private void DisplayChats(string id, Predicate<Sender> shouldDisplay)

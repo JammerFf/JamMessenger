@@ -6,5 +6,6 @@
   <ItemGroup>
     <Compile Include="../Messenger/Services/MessageProcessorService/QuietTellFilter.cs" Link="QuietTellFilter.cs" />
     <Compile Include="../Messenger/Configuration/XimPreferences.cs" Link="XimPreferences.cs" />
+    <Compile Include="../Messenger/Configuration/XimHistoryFiles.cs" Link="XimHistoryFiles.cs" />
   </ItemGroup>
 </Project>

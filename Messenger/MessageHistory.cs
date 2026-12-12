@@ -1,4 +1,4 @@
-﻿using ECommons.GameHelpers;
+using ECommons.GameHelpers;
 using Messenger.Configuration;
 using Messenger.Gui;
 using System.IO;
@@ -50,76 +50,63 @@ public partial class MessageHistory
 
         LogFile = Path.Combine(Utils.GetLogStorageFolder(), HistoryPlayer.GetPlayerName() + ".txt");
 
-        var subject = HistoryPlayer.GetPlayerName();
         var currentPlayer = Player.NameWithWorld;
+        var archiveFolders = XimHistoryImport.ArchiveFolders(currentPlayer);
         var lastMessageTime = C.LastMessageTime.SafeSelect(HistoryPlayer.ToString());
         S.ThreadPool.Run(delegate
         {
             Safe(delegate
             {
-                using FileStream reader = new(LogFile, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
-                if(reader.Length > LoadBytes)
+                var batches = new List<IEnumerable<XimHistoryFiles.Line>>();
+                if(File.Exists(LogFile))
                 {
-                    reader.Seek(-LoadBytes, SeekOrigin.End);
+                    batches.Add(XimHistoryFiles.Read(LogFile, false, LoadBytes));
                 }
-                using StreamReader reader2 = new(reader);
-                foreach(var x in reader2.ReadToEnd().Split("\n"))
+                foreach(var directory in archiveFolders)
                 {
-                    PluginLog.Verbose("Have read line: " + x);
-                    //[Mon, 20 Jun 2022 12:44:41 GMT] To Falalala lala@Omega: fgdfgdfg
-                    var parsed = MessageRegex().Match(x);
+                    var path = Path.Combine(directory, Path.GetFileName(LogFile));
+                    if(!File.Exists(path)) continue;
+                    try { batches.Add(XimHistoryFiles.Read(path, true, LoadBytes)); }
+                    catch(IOException) { }
+                    catch(UnauthorizedAccessException) { }
+                }
+
+                var importedMessages = new HashSet<SavedMessage>();
+                foreach(var line in XimHistoryFiles.Merge(batches.ToArray()))
+                {
+                    var parsed = MessageRegex().Match(line.Text);
+                    SavedMessage item;
                     if(parsed.Success)
                     {
-                        Safe(delegate
+                        var name = parsed.Groups[2].Value + "@" + parsed.Groups[3].Value;
+                        item = new()
                         {
-                            var i = 0;
-                            PluginLog.Verbose($"Parsed line: {parsed.Groups.Values.Select(x => i++ + ":" + x.ToString()).Join("\n")}");
-
-                            var matches = parsed.Groups.Values.ToArray();
-                            if(matches.Length == 5)
-                            {
-                                var name = matches[2].ToString() + "@" + matches[3].ToString();
-                                PluginLog.Verbose($"name: {name}, subject: {subject}");
-                                SavedMessage item = new()
-                                {
-                                    IsIncoming = name != currentPlayer,
-                                    Message = matches[4].ToString(),
-                                    Time = DateTimeOffset.ParseExact(matches[1].ToString(), "yyyy.MM.dd HH:mm:ss zzz", null).ToUnixTimeMilliseconds(),
-                                    OverrideName = name,
-                                    ParsedMessage = new(matches[4].ToString().ReplaceLineEndings("")),
-                                };
-                                LoadedMessages.Insert(0, item);
-                                lastMessageTime = Math.Max(lastMessageTime, item.Time);
-                            }
-                        }, PluginLog.Warning);
+                            IsIncoming = name != currentPlayer,
+                            Message = parsed.Groups[4].Value,
+                            Time = line.Time.ToUnixTimeMilliseconds(),
+                            OverrideName = name,
+                            ParsedMessage = new(parsed.Groups[4].Value.ReplaceLineEndings("")),
+                        };
                     }
                     else
                     {
-                        var systemMessage = SystemMessageRegex().Match(x);
-                        if(systemMessage.Success) Safe(delegate
+                        var systemMessage = SystemMessageRegex().Match(line.Text);
+                        if(!systemMessage.Success) continue;
+                        var message = systemMessage.Groups[2].Value.ReplaceLineEndings("");
+                        item = new()
                         {
-                            var i = 0;
-                            PluginLog.Verbose($"Parsed system message line: {systemMessage.Groups.Values.Select(x => i++ + ":" + x.ToString()).Join("\n")}");
-
-                            var matches = systemMessage.Groups.Values.ToArray();
-                            if(matches.Length == 3)
-                            {
-                                PluginLog.Verbose($"subject: {subject}");
-                                SavedMessage item = new()
-                                {
-                                    IsIncoming = false,
-                                    Message = matches[2].ToString().ReplaceLineEndings(""),
-                                    Time = DateTimeOffset.ParseExact(matches[1].ToString(), "yyyy.MM.dd HH:mm:ss zzz", null).ToUnixTimeMilliseconds(),
-                                    IsSystem = true,
-                                    ParsedMessage = new(matches[2].ToString())
-                                };
-                                lastMessageTime = Math.Max(lastMessageTime, item.Time);
-                                LoadedMessages.Insert(0, item);
-                            }
-                        }, PluginLog.Warning);
+                            IsIncoming = false,
+                            Message = message,
+                            Time = line.Time.ToUnixTimeMilliseconds(),
+                            IsSystem = true,
+                            ParsedMessage = new(message),
+                        };
                     }
+                    LoadedMessages.Add(item);
+                    if(line.Imported) importedMessages.Add(item);
+                    lastMessageTime = Math.Max(lastMessageTime, item.Time);
                 }
-                //LoadedMessages.Reverse();
+                LoadedMessages.Reverse();
                 if(LoadedMessages.Count > C.HistoryAmount)
                 {
                     LoadedMessages = LoadedMessages.Take(C.HistoryAmount).ToList();
@@ -129,14 +116,12 @@ public partial class MessageHistory
                     IsSystem = true,
                     Message = $"Loaded {LoadedMessages.Count} messages from history.",
                 });
-                reader2.Dispose();
-                reader.Dispose();
                 new TickScheduler(() =>
                 {
                     HistoryPlayer.UpdateLastMessageTime(lastMessageTime);
                     foreach(var x in LoadedMessages)
                     {
-                        if(x.IsIncoming && C.TranslateHistory && !x.IsSystem)
+                        if(x.IsIncoming && C.TranslateHistory && !x.IsSystem && !importedMessages.Contains(x))
                         {
                             x.RequestTranslationIfPossible();
                         }

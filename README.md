@@ -14,6 +14,8 @@ An unofficial fork of [XIV Instant Messenger](https://github.com/NightmareXIV/XI
 
 In Jam's Messenger, go to **Settings > General > Import settings from XIM** and confirm. This copies supported appearance, font, and notification preferences. It leaves stock XIM, quiet trigger words, and both chat histories untouched. If a custom font could not be copied, choose it again in Fonts.
 
+To copy old direct messages separately, open **History > Import chat history from XIM** and confirm. Messages are copied locally into a separate archive and shown alongside Jam's Messenger history. Re-running the import skips duplicates. XIM's original files and Jam's Messenger's existing logs are not changed. If XIM uses per-character logs, import from each character you want to migrate. Reload Jam's Messenger to refresh any conversations that were already loaded.
+
 ## Install
 
 Add `https://raw.githubusercontent.com/JammerFf/JamPlugins/main/repo.json` in Dalamud under **Settings > Experimental > Custom Plugin Repositories**, then search for **Jam's Messenger** in `/xlplugins`. If you already use the JamPlugins feed, you don't need to add it again. Disable stock XIV Instant Messenger before enabling this fork to avoid duplicate popups.

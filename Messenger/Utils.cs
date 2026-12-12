@@ -1,4 +1,4 @@
-﻿using Dalamud.Game.ClientState.Objects.SubKinds;
+using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
@@ -412,13 +412,13 @@ internal static unsafe partial class Utils
 
     public static void OpenOffline(string target)
     {
+        var archives = XimHistoryImport.ArchiveFolders(P.CurrentPlayer);
         S.ThreadPool.Run(delegate
         {
             Safe(delegate
             {
                 var logFolder = Utils.GetLogStorageFolder();
-                var files = Directory.GetFiles(logFolder);
-                foreach(var file in files)
+                foreach(var file in XimHistoryImport.HistoryFiles(logFolder, archives))
                 {
                     FileInfo fileInfo = new(file);
                     if(file.EndsWith(".txt") && file.Contains("@") && fileInfo.Length > 0
