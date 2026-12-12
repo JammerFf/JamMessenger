@@ -62,7 +62,7 @@ public unsafe class Messenger : IDalamudPlugin
             Svc.PluginInterface.UiBuilder.OpenConfigUi += delegate { GuiSettings.IsOpen = true; };
             Svc.Commands.AddHandler("/jamchat", new(OnCommand)
             {
-                HelpMessage = "open main control window\n/jamchat h|hide → temporarily hide/show all message windows\n/jamchat c|close → close all active windows and reset cascading positions\n/jamchat <partial player name> - attempt to open chat history with specified player",
+                HelpMessage = "toggle the main control window\n/jamchat h|hide → temporarily hide/show all message windows\n/jamchat c|close → close all active windows and reset cascading positions\n/jamchat <partial player name> - attempt to open chat history with specified player",
             });
             PartyFunctions = new();
             Logger = new();
@@ -225,7 +225,7 @@ public unsafe class Messenger : IDalamudPlugin
     {
         if(args == "")
         {
-            GuiSettings.IsOpen = true;
+            GuiSettings.IsOpen = !GuiSettings.IsOpen;
         }
         else if(args.EqualsAny("hide", "h"))
         {
