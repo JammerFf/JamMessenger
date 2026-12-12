@@ -228,6 +228,12 @@ public unsafe class Messenger : IDalamudPlugin
         {
             GuiSettings.IsOpen = !GuiSettings.IsOpen;
         }
+        else if(string.Equals(args?.Trim(), "help", StringComparison.OrdinalIgnoreCase))
+        {
+            Svc.Chat.Print("[Jam's Messenger] Settings > Behavior > Quiet Room mates tells & Hide matching tells from history");
+            Svc.Chat.Print("History > Import chat history from XIM");
+            Svc.Chat.Print("Settings > General > Import settings from XIM");
+        }
         else if(args.EqualsAny("hide", "h"))
         {
             Hidden = !Hidden;
