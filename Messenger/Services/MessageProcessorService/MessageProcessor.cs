@@ -77,7 +77,7 @@ public unsafe class MessageProcessor : IDisposable
 
                     var incoming = cm.LogKind == XivChatType.TellIncoming;
                     var text = cm.Message.ToString();
-                    var handling = QuietTellFilter.Classify(C.QuietRoomMatesTells, C.HideQuietRoomMatesFromHistory, incoming, C.QuietRoomMatesWords, text);
+                    var handling = QuietTellFilter.Classify(C.QuietRoomMatesTells, C.HideQuietRoomMatesFromHistory, C.QuietRoomMatesWords, cm.OriginalMessage.ExtractText());
                     // Do not add a conversation entry, request translation, or write a log for hidden tells.
                     // Leave the original chat event alone so XIVKit can still process the trigger.
                     if(handling == QuietTellFilter.Handling.Hidden) return;
@@ -267,11 +267,11 @@ public unsafe class MessageProcessor : IDisposable
         }
         if(type == XivChatType.TellOutgoing)
         {
-            if(messageHistoryOwner.GetCustomization().AutoFocusTellOutgoing && !isOpen && !Utils.IsAnyXIMWindowActive())
+            if(!quiet && messageHistoryOwner.GetCustomization().AutoFocusTellOutgoing && !isOpen && !Utils.IsAnyXIMWindowActive())
             {
                 Chats[messageHistoryOwner].SetFocusAtNextFrame();
             }
-            RecentReceiver = messageHistoryOwner;
+            if(!quiet) RecentReceiver = messageHistoryOwner;
         }
         else if(!quiet)
         {

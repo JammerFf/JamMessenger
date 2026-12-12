@@ -6,15 +6,15 @@ internal static class QuietTellFilter
 {
     internal enum Handling { Normal, Quiet, Hidden }
 
-    internal static Handling Classify(bool enabled, bool hideFromHistory, bool incoming, string configuredWords, string message)
+    internal static Handling Classify(bool enabled, bool hideFromHistory, string configuredWords, string message)
     {
-        if(!Matches(enabled, incoming, configuredWords, message)) return Handling.Normal;
+        if(!Matches(enabled, configuredWords, message)) return Handling.Normal;
         return hideFromHistory ? Handling.Hidden : Handling.Quiet;
     }
 
-    internal static bool Matches(bool enabled, bool incoming, string configuredWords, string message)
+    internal static bool Matches(bool enabled, string configuredWords, string message)
     {
-        if(!enabled || !incoming || string.IsNullOrEmpty(configuredWords) || string.IsNullOrEmpty(message))
+        if(!enabled || string.IsNullOrEmpty(configuredWords) || string.IsNullOrEmpty(message))
             return false;
 
         foreach(var word in configuredWords.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
