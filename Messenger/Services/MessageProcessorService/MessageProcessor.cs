@@ -75,16 +75,22 @@ public unsafe class MessageProcessor : IDisposable
                         return;
                     }
 
-                    //process tell
+                    var incoming = cm.LogKind == XivChatType.TellIncoming;
+                    var text = cm.Message.ToString();
+                    var handling = QuietTellFilter.Classify(C.QuietRoomMatesTells, C.HideQuietRoomMatesFromHistory, incoming, C.QuietRoomMatesWords, text);
+                    // Do not add a conversation entry, request translation, or write a log for hidden tells.
+                    // Leave the original chat event alone so XIVKit can still process the trigger.
+                    if(handling == QuietTellFilter.Handling.Hidden) return;
+                    var quiet = handling == QuietTellFilter.Handling.Quiet;
+
                     SavedMessage addedMessage = new()
                     {
-                        IsIncoming = cm.LogKind == XivChatType.TellIncoming,
-                        Message = cm.Message.ToString(),
+                        IsIncoming = incoming,
+                        Message = text,
                         OverrideName = cm.LogKind == XivChatType.TellOutgoing ? Svc.ClientState.LocalPlayer.GetPlayerName() : null,
                         ParsedMessage = new(cm.Message),
                         XivChatType = cm.LogKind,
                     };
-                    var quiet = QuietTellFilter.Matches(C.QuietRoomMatesTells, addedMessage.IsIncoming, C.QuietRoomMatesWords, addedMessage.Message);
                     if(addedMessage.IsIncoming && !quiet && C.TranslateAuto)
                     {
                         addedMessage.RequestTranslationIfPossible();

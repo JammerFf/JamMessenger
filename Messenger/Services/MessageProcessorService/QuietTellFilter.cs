@@ -4,6 +4,14 @@ namespace Messenger.Services.MessageProcessorService;
 
 internal static class QuietTellFilter
 {
+    internal enum Handling { Normal, Quiet, Hidden }
+
+    internal static Handling Classify(bool enabled, bool hideFromHistory, bool incoming, string configuredWords, string message)
+    {
+        if(!Matches(enabled, incoming, configuredWords, message)) return Handling.Normal;
+        return hideFromHistory ? Handling.Hidden : Handling.Quiet;
+    }
+
     internal static bool Matches(bool enabled, bool incoming, string configuredWords, string message)
     {
         if(!enabled || !incoming || string.IsNullOrEmpty(configuredWords) || string.IsNullOrEmpty(message))

@@ -35,4 +35,20 @@ foreach(var test in cases)
     if(actual != test.Expect) throw new Exception($"Unexpected result for {test}: {actual}");
 }
 
-Console.WriteLine($"{cases.Length} quiet-tell checks passed.");
+var policies = new (bool Enabled, bool Hide, bool Incoming, string Message, QuietTellFilter.Handling Expect)[]
+{
+    (true, false, true, "Mango", QuietTellFilter.Handling.Quiet),
+    (true, true, true, "Mango", QuietTellFilter.Handling.Hidden),
+    (true, true, true, "Mango5", QuietTellFilter.Handling.Hidden),
+    (true, true, true, "Hey Mango", QuietTellFilter.Handling.Normal),
+    (true, true, false, "Mango", QuietTellFilter.Handling.Normal),
+    (false, true, true, "Mango", QuietTellFilter.Handling.Normal)
+};
+
+foreach(var test in policies)
+{
+    var actual = QuietTellFilter.Classify(test.Enabled, test.Hide, test.Incoming, "Mango", test.Message);
+    if(actual != test.Expect) throw new Exception($"Unexpected policy for {test}: {actual}");
+}
+
+Console.WriteLine($"{cases.Length + policies.Length} quiet-tell checks passed.");

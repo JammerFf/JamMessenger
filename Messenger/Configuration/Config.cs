@@ -52,6 +52,7 @@ public class Config : IEzConfig
     public bool NoBringWindowToFrontIfTyping = true;
     public bool AutoTarget = true;
     public bool QuietRoomMatesTells;
+    public bool HideQuietRoomMatesFromHistory;
     public string QuietRoomMatesWords = "";
     public Sounds IncomingTellSound = Sounds.Sound01;
     public bool UseCustomFont = false;

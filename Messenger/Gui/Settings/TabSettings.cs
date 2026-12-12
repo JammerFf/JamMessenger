@@ -103,7 +103,9 @@ internal class TabSettings
                 {
                     C.QuietRoomMatesWords ??= "";
                     ImGui.InputText("Shared trigger words", ref C.QuietRoomMatesWords, 512);
-                    ImGuiEx.TextWrapped("Enter the same shared words as in Room mates, separated by commas. Each exact word and its 1–5 variants stay in history without a popup, sound, or unread badge.");
+                    ImGuiEx.TextWrapped("Enter the same shared words as in Room mates, separated by commas. Each exact word and its 1–5 variants skip the popup, sound, and unread badge.");
+                    ImGui.Checkbox("Hide matching tells from history", ref C.HideQuietRoomMatesFromHistory);
+                    ImGuiEx.HelpMarker("Only affects new matching incoming tells. They won't appear in your conversations or be saved to this plugin's logs.");
                 }
                 ImGuiEx.TextV("Incoming tell sound:");
                 ImGui.SameLine();
