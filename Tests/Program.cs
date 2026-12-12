@@ -52,3 +52,5 @@ foreach(var test in policies)
 }
 
 Console.WriteLine($"{cases.Length + policies.Length} quiet-tell checks passed.");
+
+XimImportTests.Run();

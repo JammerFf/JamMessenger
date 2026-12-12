@@ -3,6 +3,8 @@ namespace Messenger.Gui.Settings;
 internal class TabSettings
 {
     private string NewTabSystem = "";
+    private bool ConfirmImport;
+    private string ImportResult = "";
     internal void Draw()
     {
         ImGuiEx.EzTabBar("TabSettingsTabs",
@@ -13,6 +15,20 @@ internal class TabSettings
                     var logFolder = Utils.GetLogStorageFolder();
                     ShellStart(logFolder);
                 }
+                if(ImGui.Button("Import settings from XIM")) ConfirmImport = true;
+                if(ConfirmImport)
+                {
+                    ImGuiEx.TextWrapped("Replace matching appearance, font, and notification preferences in Jam's Messenger? Stock XIM, chat history, quiet triggers, and private settings are left alone.");
+                    if(ImGui.Button("Import XIM preferences"))
+                    {
+                        ImportResult = global::Messenger.Configuration.XimImport.Import();
+                        ConfirmImport = false;
+                    }
+                    ImGui.SameLine();
+                    if(ImGui.Button("Cancel##XIMImport")) ConfirmImport = false;
+                }
+                if(ImportResult.Length != 0) ImGuiEx.TextWrapped(ImportResult);
+                ImGui.Separator();
                 ImGui.Checkbox("Enable context menu integration", ref C.ContextMenuEnable);
                 ImGui.Indent();
                 ImGui.SetNextItemWidth(60f);

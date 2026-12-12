@@ -7,3 +7,7 @@ Disable stock XIM temporarily before loading JamMessenger.dll as a Dalamud devel
 This preview uses the normal Dalamud texture decoder, without animated emoji playback. BetterTTV downloads are off by default. It neither migrates stock XIM data nor modifies the JamPlugins installer feed.
 
 Run matching checks: dotnet run --project Tests/QuietTell.Tests.csproj -c Release
+
+### XIM settings import
+
+Open Settings > General > **Import settings from XIM**, then confirm. Stock XIM does not need to be running. Import copies supported appearance, font, and notification preferences locally. It does not import history, drafts, engagements, proxy settings, log paths, or quiet trigger words. If a custom font is not supported, reselect it in Fonts.
