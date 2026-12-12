@@ -2,7 +2,7 @@
   "Author": "NightmareXIV, JammerFf",
   "Name": "Jam's Messenger",
   "InternalName": "JamMessenger",
-  "Description": "An unofficial fork of XIV Instant Messenger by NightmareXIV, with optional quiet notifications for shared Room mates trigger tells.",
+  "Description": "An unofficial fork of XIV Instant Messenger by NightmareXIV, with optional quiet notifications for shared Room mates trigger tells.\n\n/jamchat",
   "ApplicableVersion": "any",
   "Punchline": "Jam's version of XIV messenger with room mates compatibility!!",
   "IconUrl": "https://raw.githubusercontent.com/JammerFf/JamPlugins/main/images/jam-messenger-icon.png",

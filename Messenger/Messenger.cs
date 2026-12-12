@@ -62,7 +62,8 @@ public unsafe class Messenger : IDalamudPlugin
             Svc.PluginInterface.UiBuilder.OpenConfigUi += delegate { GuiSettings.IsOpen = true; };
             Svc.Commands.AddHandler("/jamchat", new(OnCommand)
             {
-                HelpMessage = "toggle the main control window\n/jamchat h|hide → temporarily hide/show all message windows\n/jamchat c|close → close all active windows and reset cascading positions\n/jamchat <partial player name> - attempt to open chat history with specified player",
+                HelpMessage = "Toggle the main control window",
+                ShowInHelp = false,
             });
             PartyFunctions = new();
             Logger = new();
