@@ -47,6 +47,10 @@
         <None Update="$(AssemblyName).json">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
+        <None Include="..\licenses\XivCommon-LICENSE.txt" Link="licenses\XivCommon-LICENSE.txt">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+            <CopyToPublishDirectory>Always</CopyToPublishDirectory>
+        </None>
         <None Update="images\**">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
