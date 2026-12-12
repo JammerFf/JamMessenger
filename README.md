@@ -12,9 +12,11 @@ An unofficial fork of [XIV Instant Messenger](https://github.com/NightmareXIV/XI
 
 ## Switching from XIV Instant Messenger
 
-In Jam's Messenger, go to **Settings > General > Import settings from XIM** and confirm. This copies supported appearance, font, and notification preferences. It leaves stock XIM, quiet trigger words, and both chat histories untouched. If a custom font could not be copied, choose it again in Fonts.
+In Jam's Messenger, go to **Settings > General > Import settings from XIM** and confirm. This copies supported appearance, font, and notification preferences. 
 
-To copy old direct messages separately, open **History > Import chat history from XIM** and confirm. Messages are copied locally into a separate archive and shown alongside Jam's Messenger history. Re-running the import skips duplicates. XIM's original files and Jam's Messenger's existing logs are not changed. If XIM uses per-character logs, import from each character you want to migrate. Reload Jam's Messenger to refresh any conversations that were already loaded.
+To copy old direct messages separately, open **History > Import chat history from XIM** and confirm. 
+
+Messages are copied locally into a separate archive and shown alongside Jam's Messenger history. Re-running the import skips duplicates. XIM's original files and Jam's Messenger's existing logs are not changed. If XIM uses per-character logs, import from each character you want to migrate. Reload Jam's Messenger to refresh any conversations that were already loaded.
 
 
 ## Credit and license
