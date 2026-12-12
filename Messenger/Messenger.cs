@@ -60,9 +60,9 @@ public unsafe class Messenger : IDalamudPlugin
             WindowSystemMain.AddWindow(GuiSettings);
             Svc.PluginInterface.UiBuilder.Draw += WindowSystemMain.Draw;
             Svc.PluginInterface.UiBuilder.OpenConfigUi += delegate { GuiSettings.IsOpen = true; };
-            Svc.Commands.AddHandler("/jammsg", new(OnCommand)
+            Svc.Commands.AddHandler("/jamchat", new(OnCommand)
             {
-                HelpMessage = "open main control window\n/jammsg h|hide → temporarily hide/show all message windows\n/jammsg c|close → close all active windows and reset cascading positions\n/jammsg <partial player name> - attempt to open chat history with specified player",
+                HelpMessage = "open main control window\n/jamchat h|hide → temporarily hide/show all message windows\n/jamchat c|close → close all active windows and reset cascading positions\n/jamchat <partial player name> - attempt to open chat history with specified player",
             });
             PartyFunctions = new();
             Logger = new();
@@ -135,7 +135,7 @@ public unsafe class Messenger : IDalamudPlugin
     {
         Svc.PluginInterface.UiBuilder.Draw -= WindowSystemMain.Draw;
         Svc.PluginInterface.UiBuilder.Draw -= WindowSystemChat.Draw;
-        Svc.Commands.RemoveHandler("/jammsg");
+        Svc.Commands.RemoveHandler("/jamchat");
         Safe(() => GameFunctions.Dispose());
         Svc.Framework.Update -= Tick;
         Safe(() => Logger.Dispose());

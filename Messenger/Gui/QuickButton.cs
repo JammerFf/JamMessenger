@@ -73,7 +73,7 @@ internal unsafe class QuickButton : Window
                 {
                     if(ImGui.Selectable("Close all chat windows"))
                     {
-                        Svc.Commands.ProcessCommand("/jammsg close");
+                        Svc.Commands.ProcessCommand("/jamchat close");
                     }
                 });
                 var tsize = ImGui.CalcTextSize("");

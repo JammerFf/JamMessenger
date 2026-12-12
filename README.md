@@ -4,7 +4,7 @@ An unofficial fork of [XIV Instant Messenger](https://github.com/NightmareXIV/XI
 
 ## Private preview
 
-- Open settings with `/jammsg`.
+- Open settings with `/jamchat`.
 - **Settings → Behavior → Quiet Room mates tells** skips the messenger popup, sound and unread badge for matching incoming tells.
 - **Hide matching tells from history** also keeps new matching tells out of messenger history and logs. Existing history is not changed.
 - Enter the same shared words used in Room mates, without regex syntax. The exact word and its 1–5 brightness variants match. Normal tells are unaffected.
