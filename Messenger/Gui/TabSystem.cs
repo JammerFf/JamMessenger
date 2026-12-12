@@ -1,4 +1,4 @@
-﻿using Messenger.Configuration;
+using Messenger.Configuration;
 
 namespace Messenger.Gui;
 
@@ -11,7 +11,7 @@ internal class TabSystem : Window
     internal IEnumerable<ChatWindow> Windows => P.WindowSystemChat.Windows.Cast<ChatWindow>().Where(x => (Name == null && !C.TabWindows.Contains(x.OwningTab)) || x.OwningTab == Name);
     internal ChatWindow SelectedWindowforVerticalTabs = null;
 
-    public TabSystem(string name) : base($"XIV Instant Messenger - {name ?? "Default Window"}", ImGuiWindowFlags.NoScrollbar)
+    public TabSystem(string name) : base($"Jam's Messenger - {name ?? "Default Window"}", ImGuiWindowFlags.NoScrollbar)
     {
         RespectCloseHotkey = false;
         IsOpen = true;

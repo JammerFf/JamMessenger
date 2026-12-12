@@ -1,4 +1,4 @@
-﻿namespace Messenger.Gui.Settings;
+namespace Messenger.Gui.Settings;
 
 internal class TabSettings
 {
@@ -98,6 +98,13 @@ internal class TabSettings
                 }
                 ImGui.Checkbox("Left click on message to open first web link in it", ref C.ClickToOpenLink);
                 ImGui.Checkbox("Don't bring appearing chat window to front if text input is active", ref C.NoBringWindowToFrontIfTyping);
+                ImGui.Checkbox("Quiet Room mates tells", ref C.QuietRoomMatesTells);
+                if(C.QuietRoomMatesTells)
+                {
+                    C.QuietRoomMatesWords ??= "";
+                    ImGui.InputText("Shared trigger words", ref C.QuietRoomMatesWords, 512);
+                    ImGuiEx.TextWrapped("Enter the same shared words as in Room mates, separated by commas. Each exact word and its 1–5 variants stay in history without a popup, sound, or unread badge.");
+                }
                 ImGuiEx.TextV("Incoming tell sound:");
                 ImGui.SameLine();
                 ImGui.SetNextItemWidth(150f);

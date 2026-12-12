@@ -1,4 +1,4 @@
-﻿using Dalamud.Game.ClientState.Objects.SubKinds;
+using Dalamud.Game.ClientState.Objects.SubKinds;
 using ECommons.Automation;
 using ECommons.Configuration;
 using ECommons.Events;
@@ -22,7 +22,7 @@ namespace Messenger;
 
 public unsafe class Messenger : IDalamudPlugin
 {
-    public string Name => "XIV Instant Messenger";
+    public string Name => "Jam's Messenger";
     public static Messenger P;
     public static Config C => P.Config;
     internal GameFunctions GameFunctions;
@@ -47,7 +47,7 @@ public unsafe class Messenger : IDalamudPlugin
     {
         P = this;
         ECommonsMain.Init(pi, this);
-        PatreonBanner.IsOfficialPlugin = () => true;
+        PatreonBanner.IsOfficialPlugin = () => false;
         new TickScheduler(delegate
         {
             EzConfig.Migrate<Config>();
@@ -60,11 +60,10 @@ public unsafe class Messenger : IDalamudPlugin
             WindowSystemMain.AddWindow(GuiSettings);
             Svc.PluginInterface.UiBuilder.Draw += WindowSystemMain.Draw;
             Svc.PluginInterface.UiBuilder.OpenConfigUi += delegate { GuiSettings.IsOpen = true; };
-            Svc.Commands.AddHandler("/xim", new(OnCommand)
+            Svc.Commands.AddHandler("/jammsg", new(OnCommand)
             {
-                HelpMessage = "open main control window\n/xim h|hide → temporarily hide/show all message windows\n/xim c|close → close all active windows and reset cascading positions\n/xim <partial player name> - attempt to open chat history with specified player",
+                HelpMessage = "open main control window\n/jammsg h|hide → temporarily hide/show all message windows\n/jammsg c|close → close all active windows and reset cascading positions\n/jammsg <partial player name> - attempt to open chat history with specified player",
             });
-            Svc.Commands.AddHandler("/msg", new(OnCommand) { HelpMessage = "Alias" });
             PartyFunctions = new();
             Logger = new();
             QuickButton = new();
@@ -136,8 +135,7 @@ public unsafe class Messenger : IDalamudPlugin
     {
         Svc.PluginInterface.UiBuilder.Draw -= WindowSystemMain.Draw;
         Svc.PluginInterface.UiBuilder.Draw -= WindowSystemChat.Draw;
-        Svc.Commands.RemoveHandler("/msg");
-        Svc.Commands.RemoveHandler("/xim");
+        Svc.Commands.RemoveHandler("/jammsg");
         Safe(() => GameFunctions.Dispose());
         Svc.Framework.Update -= Tick;
         Safe(() => Logger.Dispose());

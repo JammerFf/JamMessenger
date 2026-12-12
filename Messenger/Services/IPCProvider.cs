@@ -1,11 +1,11 @@
-﻿using ECommons.EzIpcManager;
+using ECommons.EzIpcManager;
 
 namespace Messenger.Services;
 public class IPCProvider
 {
     private IPCProvider()
     {
-        EzIPC.Init(this);
+        EzIPC.Init(this, "JamMessenger");
     }
 
     [EzIPC]

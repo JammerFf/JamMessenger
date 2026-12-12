@@ -1,4 +1,4 @@
-﻿using FFXIVClientStructs.FFXIV.Component.GUI;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using Messenger.Configuration;
 
 namespace Messenger.Gui;
@@ -73,7 +73,7 @@ internal unsafe class QuickButton : Window
                 {
                     if(ImGui.Selectable("Close all chat windows"))
                     {
-                        Svc.Commands.ProcessCommand("/xim close");
+                        Svc.Commands.ProcessCommand("/jammsg close");
                     }
                 });
                 var tsize = ImGui.CalcTextSize("");

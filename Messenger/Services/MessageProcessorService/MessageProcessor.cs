@@ -1,4 +1,4 @@
-﻿using Dalamud.Game.Chat;
+using Dalamud.Game.Chat;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling;
@@ -84,7 +84,8 @@ public unsafe class MessageProcessor : IDisposable
                         ParsedMessage = new(cm.Message),
                         XivChatType = cm.LogKind,
                     };
-                    if(addedMessage.IsIncoming && C.TranslateAuto)
+                    var quiet = QuietTellFilter.Matches(C.QuietRoomMatesTells, addedMessage.IsIncoming, C.QuietRoomMatesWords, addedMessage.Message);
+                    if(addedMessage.IsIncoming && !quiet && C.TranslateAuto)
                     {
                         addedMessage.RequestTranslationIfPossible();
                     }
@@ -111,19 +112,19 @@ public unsafe class MessageProcessor : IDisposable
                         {
                             PluginLog.Verbose($"Processing tell for engagement {x.Name}");
                             x.LastUpdated = DateTimeOffset.Now.ToUnixTimeMilliseconds();
-                            isEngagementOpen = ProcessOpenOnTell(x.GetSender(), s, cm.LogKind, cm.Message, out var isHandled, addedMessageCopy, false);
+                            isEngagementOpen = ProcessOpenOnTell(x.GetSender(), s, cm.LogKind, cm.Message, out var isHandled, addedMessageCopy, false, quiet);
                             if(isHandled)
                             {
                                 cm.PreventOriginal();
                             }
                         }
                     }
-                    ProcessOpenOnTell(s, s, cm.LogKind, cm.Message, out var isHandledM, addedMessage, C.EngagementPreventsIndi && isEngagementOpen);
+                    ProcessOpenOnTell(s, s, cm.LogKind, cm.Message, out var isHandledM, addedMessage, C.EngagementPreventsIndi && isEngagementOpen, quiet);
                     if(isHandledM)
                     {
                         cm.PreventOriginal();
                     }
-                    if(cm.LogKind == XivChatType.TellIncoming && C.IncomingTellSound != Sounds.None)
+                    if(!quiet && cm.LogKind == XivChatType.TellIncoming && C.IncomingTellSound != Sounds.None)
                     {
                         P.GameFunctions.PlaySound(C.IncomingTellSound);
                     }
@@ -239,12 +240,12 @@ public unsafe class MessageProcessor : IDisposable
         return true;
     }
 
-    internal bool ProcessOpenOnTell(Sender messageHistoryOwner, Sender messageSender, XivChatType type, SeString message, out bool isHandled, SavedMessage addedMessage, bool forceHide)
+    internal bool ProcessOpenOnTell(Sender messageHistoryOwner, Sender messageSender, XivChatType type, SeString message, out bool isHandled, SavedMessage addedMessage, bool forceHide, bool quiet)
     {
         isHandled = false;
         var isOpen = Chats.TryGetValue(messageHistoryOwner, out var sHist) && sHist.ChatWindow.IsOpen;
         P.OpenMessenger(messageHistoryOwner,
-            !forceHide &&
+            !forceHide && !quiet &&
             (!Svc.Condition[ConditionFlag.InCombat] || C.AutoReopenAfterCombat) &&
             (
             messageHistoryOwner.GetCustomization().AutoOpenTellIncoming && type == XivChatType.TellIncoming
@@ -253,8 +254,11 @@ public unsafe class MessageProcessor : IDisposable
             );
         Chats[messageHistoryOwner].Messages.Add(addedMessage);
         Utils.UpdateLastMessageTime(messageHistoryOwner, addedMessage.Time);
-        P.lastHistory = Chats[messageHistoryOwner];
-        Chats[messageHistoryOwner].Scroll();
+        if(!quiet)
+        {
+            P.lastHistory = Chats[messageHistoryOwner];
+            Chats[messageHistoryOwner].Scroll();
+        }
         if(type == XivChatType.TellOutgoing)
         {
             if(messageHistoryOwner.GetCustomization().AutoFocusTellOutgoing && !isOpen && !Utils.IsAnyXIMWindowActive())
@@ -263,7 +267,7 @@ public unsafe class MessageProcessor : IDisposable
             }
             RecentReceiver = messageHistoryOwner;
         }
-        else
+        else if(!quiet)
         {
             LastReceivedMessage = messageSender;
             if(!forceHide) Chats[messageHistoryOwner].ChatWindow.Unread = true;

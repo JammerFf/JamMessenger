@@ -1,4 +1,4 @@
-﻿using Dalamud.Game.ClientState.Keys;
+using Dalamud.Game.ClientState.Keys;
 using Dalamud.Game.Text;
 using ECommons.Configuration;
 using ECommons.Networking;
@@ -51,6 +51,8 @@ public class Config : IEzConfig
     public bool ClickToOpenLink = true;
     public bool NoBringWindowToFrontIfTyping = true;
     public bool AutoTarget = true;
+    public bool QuietRoomMatesTells;
+    public string QuietRoomMatesWords = "";
     public Sounds IncomingTellSound = Sounds.Sound01;
     public bool UseCustomFont = false;
     public bool IncreaseSpacing = false;
@@ -102,8 +104,8 @@ public class Config : IEzConfig
 
     public bool EnableEmoji = true;
     public bool EnableEmojiPicker = true;
-    public bool EnableBetterTTV = true;
-    public bool DownloadUnknownEmoji = true;
+    public bool EnableBetterTTV = false;
+    public bool DownloadUnknownEmoji = false;
     public long LastStaticBetterTTVUpdate = 0;
     public Dictionary<string, string> StaticBetterTTVEmojiCache = [];
     public Dictionary<string, string> DynamicBetterTTVEmojiCache = [];
