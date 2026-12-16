@@ -119,7 +119,7 @@ internal class TabSettings
                 {
                     C.QuietRoomMatesWords ??= "";
                     ImGui.InputText("Shared trigger words", ref C.QuietRoomMatesWords, 512);
-                    ImGuiEx.TextWrapped("Enter your Room mates and Guest Remote shared words, separated by commas. Exact words and their 1-5 variants skip the popup in both directions, plus outgoing focus and incoming sound and unread badges.");
+                    ImGuiEx.TextWrapped("Enter your Room mates and Guest Remote shared words, separated by commas. Exact words and their 0-5 brightness variants skip the popup in both directions, plus outgoing focus and incoming sound and unread badges.");
                     ImGui.Checkbox("Hide matching tells from history", ref C.HideQuietRoomMatesFromHistory);
                     ImGuiEx.HelpMarker("New matching tells you send or receive are kept out of conversations and out of this plugin's logs.");
                 }

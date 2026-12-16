@@ -21,7 +21,7 @@ internal static class QuietTellFilter
         {
             if(!IsSharedWord(word)) continue;
             if(string.Equals(message, word, StringComparison.Ordinal)) return true;
-            if(message.Length == word.Length + 1 && message[^1] is >= '1' and <= '5'
+            if(message.Length == word.Length + 1 && message[^1] is >= '0' and <= '5'
                 && message.StartsWith(word, StringComparison.Ordinal)) return true;
         }
 

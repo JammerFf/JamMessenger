@@ -11,7 +11,12 @@ var cases = new (bool Enabled, string Words, string Message, bool Expect)[]
     (true, "Mango", "Mango3", true),
     (true, "Mango", "Mango4", true),
     (true, "Mango", "Mango5", true),
-    (true, "Mango", "Mango0", false),
+    (true, "Mango", "Mango0", true),
+    (true, "Mango", "Mango00", false),
+    (true, "Mango", "mango0", false),
+    (true, "Mango", "Mango0 hi!", false),
+    (true, "Mango0", "Mango0", false),
+    (true, "Mango, Door_2a", "Door_2a0", true),
     (true, "Mango", "Mango6", false),
     (true, "Mango", "Mango11", false),
     (true, "Mango", "mango", false),
@@ -38,6 +43,9 @@ foreach(var test in cases)
 var policies = new (bool Enabled, bool Hide, string Message, QuietTellFilter.Handling Expect)[]
 {
     (true, false, "Mango", QuietTellFilter.Handling.Quiet),
+    (true, false, "Mango0", QuietTellFilter.Handling.Quiet),
+    (true, true, "Mango0", QuietTellFilter.Handling.Hidden),
+    (false, true, "Mango0", QuietTellFilter.Handling.Normal),
     (true, true, "Mango", QuietTellFilter.Handling.Hidden),
     (true, true, "Mango5", QuietTellFilter.Handling.Hidden),
     (true, true, "Hey Mango", QuietTellFilter.Handling.Normal),
